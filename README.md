@@ -1,5 +1,11 @@
 # AA1 - Cloud y DevOps
 
+**Alumno:** Daniel Azcárate Santafé
+
+**Curso:** 2.º DAM - 2026/2027
+
+**Repositorio:** [GitHub](https://github.com/azca99/aa1-odoo-aws-3capas)
+
 ## Fase 1. Análisis, diseño y documentación
 
 
@@ -93,7 +99,7 @@ Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de 
 
 ### 1.3. Diagrama de arquitectura
 
-![Arquitectura de tres capas en AWS](diagrama/arquitectura.png)
+![Arquitectura de tres capas en AWS](diagrama/arquitectura.drawio.png)
 
 
 ### 1.4. Plan de direccionamiento
@@ -156,9 +162,9 @@ funcionamiento continuo de los recursos.
 - Coste mensual estimado: 170,96 USD.
 - Coste anual estimado: 2.051,52 USD.
 
-![Estimación de costes AWS](costes/estimacion-costes.png)
+![Estimación de costes AWS](estimacion_costes/estimacion-costes.png)
 
-[Consultar el presupuesto completo en PDF](costes/estimacion-costes.pdf)
+[Consultar el presupuesto completo en PDF](https://github.com/azca99/aa1-odoo-aws-3capas/blob/main/estimacion_costes/estimacion-costes.pdf)
 
 
 ## Fase 2. Capa de red y seguridad
