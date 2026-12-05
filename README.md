@@ -147,6 +147,20 @@ De esta manera, el almacenamiento es independiente de las instancias EC2, permit
 sustitución sin perder los datos de la aplicación.
 
 
+### 1.7. Estimación de costes
+
+Para realizar la estimación de costes hemos utilizado AWS Pricing
+Calculator, seleccionando la región de Norte de Virginia y un
+funcionamiento continuo de los recursos.
+
+- Coste mensual estimado: 170,96 USD.
+- Coste anual estimado: 2.051,52 USD.
+
+![Estimación de costes AWS](costes/estimacion-costes.png)
+
+[Consultar el presupuesto completo en PDF](costes/estimacion-costes.pdf)
+
+
 ## Fase 2. Capa de red y seguridad
 
 ## Fase 3. Capa de datos y primera instancia de Odoo
