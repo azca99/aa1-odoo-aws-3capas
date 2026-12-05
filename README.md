@@ -24,7 +24,6 @@ Las ventajas de la arquitectura de tres capas frente a la monolítica y la de do
 Sin embargo, la desventaja más obvia es que mantener esta arquitectura en AWS supone un gasto mayor que cualquiera de las otras dos. Además, resulta algo más complejo su mantenimiento ya que introducimos más recursos de AWS. Por ello, la arquitectura monolítica presenta sus principales ventajas en su menor coste y mayor sencillez de configuración y mantenimiento.
 
 
-
 ### 1.2. Componentes de la infraestructura
 
 #### VPC (Virtual Private Cloud)
@@ -95,6 +94,32 @@ Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de 
 ### 1.3. Diagrama de arquitectura
 
 ![Arquitectura de tres capas en AWS](diagrama/arquitectura.png)
+
+
+### 1.4. Plan de direccionamiento
+
+La VPC tendrá un CIDR de 10.100.0.0/16 y estará dividida
+en seis subredes, repartidas entre dos zonas de disponibilidad.
+
+| Subred | CIDR | AZ | Tipo | Ruta por defecto | Recursos |
+|---|---|---|---|---|---|
+| odoo-public-a | 10.100.1.0/24 | A | Pública | IGW | ALB, NAT, Bastion |
+| odoo-public-b | 10.100.2.0/24 | B | Pública | IGW | ALB |
+| odoo-app-a | 10.100.3.0/24 | A | Privada | NAT Gateway | EC2, montaje EFS |
+| odoo-app-b | 10.100.4.0/24 | B | Privada | NAT Gateway | EC2, montaje EFS |
+| odoo-data-a | 10.100.5.0/24 | A | Privada | Sin salida a Internet | RDS Primary |
+| odoo-data-b | 10.100.6.0/24 | B | Privada | Sin salida a Internet | RDS Standby |
+
+#### Tablas de rutas
+
+| Tipo de subred | Destino | Target |
+|---|---|---|
+| odoo-public | 10.100.0.0/16 | local |
+| odoo-public | 0.0.0.0/0 | odoo-igw |
+| odoo-app | 10.100.0.0/16 | local |
+| odoo-app | 0.0.0.0/0 | odoo-nat |
+| odoo-data | 10.100.0.0/16 | local |
+
 
 ## Fase 2. Capa de red y seguridad
 
