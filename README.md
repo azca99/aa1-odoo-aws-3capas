@@ -92,6 +92,11 @@ Servicio de bases de datos gestionado por AWS. En nuestro caso, utilizaremos Pos
 
 Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de los recursos asociados a ellos mediante reglas de seguridad.
 
+
+### 1.3. Diagrama de arquitectura
+
+![Arquitectura de tres capas en AWS](diagrama/arquitectura.png)
+
 ## Fase 2. Capa de red y seguridad
 
 ## Fase 3. Capa de datos y primera instancia de Odoo
