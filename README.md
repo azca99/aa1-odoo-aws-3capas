@@ -95,7 +95,7 @@ Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de 
 
 ### 1.3. Diagrama de arquitectura
 
-![Arquitectura de tres capas en AWS](diagrama/arquitectura.png)
+![Arquitectura de tres capas en AWS](diagrama/arquitectura.drawio.png)
 
 ## Fase 2. Capa de red y seguridad
 
