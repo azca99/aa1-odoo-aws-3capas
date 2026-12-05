@@ -2,6 +2,7 @@
 
 ## Fase 1. Análisis, diseño y documentación
 
+
 ### 1.1. Análisis de arquitecturas
 
 #### Arquitectura monolítica
@@ -21,6 +22,75 @@ Este diseño implementa una tercera capa, quedando de la siguiente manera: una c
 Las ventajas de la arquitectura de tres capas frente a la monolítica y la de dos capas están muy relacionadas con la seguridad. A medida que añadimos capas, alejamos nuestros datos y aplicativos del alcance de ciberdelincuentes. Con esta arquitectura, reducimos considerablemente la superficie de ataque. Respecto a la dependencia, en la arquitectura monolítica, todo, tanto aplicación como base de datos, depende de una misma instancia EC2, así que si esta falla o es eliminada, todo se podrá ver afectado. Además, la redundancia y el escalado son más fácilmente implementables en arquitecturas de dos y tres capas.
 
 Sin embargo, la desventaja más obvia es que mantener esta arquitectura en AWS supone un gasto mayor que cualquiera de las otras dos. Además, resulta algo más complejo su mantenimiento ya que introducimos más recursos de AWS. Por ello, la arquitectura monolítica presenta sus principales ventajas en su menor coste y mayor sencillez de configuración y mantenimiento.
+
+
+### 1.2. Componentes de la infraestructura
+
+### 1.2. Componentes de la infraestructura
+
+#### VPC (Virtual Private Cloud)
+
+Red virtual aislada dentro de AWS en la que alojaremos todos los recursos de nuestra infraestructura. En nuestro caso, tendrá un rango de direcciones IP de 10.100.0.0/16.
+
+#### Zonas de disponibilidad (AZ)
+
+Ubicaciones independientes dentro de una misma región de AWS. Distribuir los recursos entre diferentes zonas permite reducir el riesgo de caída del servicio.
+
+#### Subredes públicas
+
+Divisiones de la VPC que disponen de una ruta hacia Internet a través del Internet Gateway. En ellas se alojarán el ALB, el NAT Gateway y el Bastion Host.
+
+#### Subredes privadas de aplicación
+
+Subredes en las que se alojarán las instancias EC2 que ejecutan Odoo. No son accesibles directamente desde Internet, pero pueden establecer conexiones hacia el exterior mediante el NAT Gateway.
+
+#### Subredes de datos
+
+Subredes privadas destinadas al alojamiento de la base de datos. No disponen de una ruta hacia Internet.
+
+#### Internet Gateway (IGW)
+
+Componente que permite la comunicación entre la VPC e Internet.
+
+#### NAT Gateway
+
+Permite que las instancias de las subredes privadas de aplicación puedan conectarse a Internet sin permitir que desde Internet se inicien conexiones directamente hacia ellas.
+
+#### Bastion Host
+
+Instancia EC2 situada en una subred pública que actúa como intermediaria para acceder mediante SSH a las instancias privadas.
+
+#### Application Load Balancer (ALB)
+
+Balanceador de carga que recibe las peticiones HTTP de los usuarios y las distribuye entre las instancias disponibles de la aplicación que se encuentran operativas.
+
+#### Target Group
+
+Agrupación de los destinos a los que el balanceador puede dirigir las peticiones. Permite comprobar periódicamente el estado de las instancias mediante un health check.
+
+#### Launch Template
+
+Plantilla que contiene la configuración necesaria para crear nuevas instancias EC2, como el sistema operativo, el tipo de instancia, los grupos de seguridad y el script de inicialización.
+
+#### Auto Scaling Group (ASG)
+
+Servicio que permite gestionar automáticamente el número de instancias EC2 en función de la demanda, dentro de unos límites establecidos. También permite sustituir las instancias que dejan de funcionar.
+
+#### EC2 con Docker
+
+Servidores virtuales en los que instalaremos Ubuntu y Docker para ejecutar Odoo 19 mediante contenedores.
+
+#### Amazon EFS (Elastic File System)
+
+Sistema de almacenamiento de archivos compartido entre las diferentes instancias EC2. Permite que todas ellas tengan acceso a los mismos archivos adjuntos y sesiones de Odoo.
+
+#### Amazon RDS for PostgreSQL (Multi-AZ)
+
+Servicio de bases de datos gestionado por AWS. En nuestro caso, utilizaremos PostgreSQL con una instancia principal y otra de respaldo en una zona de disponibilidad diferente. Si falla la principal, AWS realiza automáticamente la conmutación a la instancia de respaldo.
+
+#### Security Groups (SG)
+
+Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de los recursos asociados a ellos mediante reglas de seguridad.
 
 ## Fase 2. Capa de red y seguridad
 
