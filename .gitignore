@@ -1,0 +1,13 @@
+# Claves privadas
+*.pem
+*.key
+
+# Credenciales
+.env
+.env.*
+!.env.example
+secrets/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
