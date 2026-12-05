@@ -133,6 +133,20 @@ en seis subredes, repartidas entre dos zonas de disponibilidad.
 | SG-Postgres | odoo-rds | PostgreSQL 5432 | SG-EC2 | Permitir que las instancias Odoo accedan a la base de datos. |
 
 
+### 1.6. Persistencia de datos
+
+En nuestra arquitectura, el Auto Scaling Group puede crear y eliminar instancias EC2 en función de la demanda. Si los datos
+de Odoo se almacenaran dentro del contenedor o en el disco de la instancia, podrían perderse al eliminar estos recursos.
+
+Además, al disponer de varias instancias de Odoo, necesitamos que todas ellas tengan acceso a la misma información.
+
+Por este motivo, utilizaremos Amazon RDS para almacenar la base de datos PostgreSQL y Amazon EFS para almacenar los
+archivos adjuntos y las sesiones de los usuarios.
+
+De esta manera, el almacenamiento es independiente de las instancias EC2, permitiendo su creación, eliminación o
+sustitución sin perder los datos de la aplicación.
+
+
 ## Fase 2. Capa de red y seguridad
 
 ## Fase 3. Capa de datos y primera instancia de Odoo
