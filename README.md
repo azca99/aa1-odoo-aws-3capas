@@ -24,7 +24,6 @@ Las ventajas de la arquitectura de tres capas frente a la monolítica y la de do
 Sin embargo, la desventaja más obvia es que mantener esta arquitectura en AWS supone un gasto mayor que cualquiera de las otras dos. Además, resulta algo más complejo su mantenimiento ya que introducimos más recursos de AWS. Por ello, la arquitectura monolítica presenta sus principales ventajas en su menor coste y mayor sencillez de configuración y mantenimiento.
 
 
-### 1.2. Componentes de la infraestructura
 
 ### 1.2. Componentes de la infraestructura
 
@@ -95,7 +94,7 @@ Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de 
 
 ### 1.3. Diagrama de arquitectura
 
-![Arquitectura de tres capas en AWS](diagrama/arquitectura.drawio.png)
+![Arquitectura de tres capas en AWS](diagrama/arquitectura.png)
 
 ## Fase 2. Capa de red y seguridad
 
