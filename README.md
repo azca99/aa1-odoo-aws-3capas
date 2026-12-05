@@ -1,6 +1,171 @@
 # AA1 - Cloud y DevOps
 
+**Alumno:** Daniel Azcárate Santafé
+
+**Curso:** 2.º DAM - 2026/2027
+
+**Repositorio:** [GitHub](https://github.com/azca99/aa1-odoo-aws-3capas)
+
 ## Fase 1. Análisis, diseño y documentación
+
+
+### 1.1. Análisis de arquitecturas
+
+#### Arquitectura monolítica
+
+Este diseño es el más simple de los tres. Su principal característica es que agrupa todos sus elementos: aplicación + web, base de datos y otros almacenamientos en una misma capa. Es decir, todo dentro de una misma instancia EC2 y una misma subred pública, con todos los riesgos que ello conlleva.
+
+#### Arquitectura de dos capas
+
+Este diseño añade una segunda capa a la estructura. De este modo, separa el aplicativo, capa pública (o de presentación), de la base de datos, capa privada (o de base de datos). La principal ventaja es que mejora la seguridad de los datos frente a los posibles ataques de ciberdelincuentes.
+
+#### Arquitectura de tres capas
+
+Este diseño implementa una tercera capa, quedando de la siguiente manera: una capa pública (de presentación), donde se configura el acceso al resto de capas; una nueva capa privada, donde se aloja el aplicativo, quedando más protegido; y la capa privada de base de datos, similar a la de la arquitectura de dos capas.
+
+#### Comparación de arquitecturas
+
+Las ventajas de la arquitectura de tres capas frente a la monolítica y la de dos capas están muy relacionadas con la seguridad. A medida que añadimos capas, alejamos nuestros datos y aplicativos del alcance de ciberdelincuentes. Con esta arquitectura, reducimos considerablemente la superficie de ataque. Respecto a la dependencia, en la arquitectura monolítica, todo, tanto aplicación como base de datos, depende de una misma instancia EC2, así que si esta falla o es eliminada, todo se podrá ver afectado. Además, la redundancia y el escalado son más fácilmente implementables en arquitecturas de dos y tres capas.
+
+Sin embargo, la desventaja más obvia es que mantener esta arquitectura en AWS supone un gasto mayor que cualquiera de las otras dos. Además, resulta algo más complejo su mantenimiento ya que introducimos más recursos de AWS. Por ello, la arquitectura monolítica presenta sus principales ventajas en su menor coste y mayor sencillez de configuración y mantenimiento.
+
+
+### 1.2. Componentes de la infraestructura
+
+#### VPC (Virtual Private Cloud)
+
+Red virtual aislada dentro de AWS en la que alojaremos todos los recursos de nuestra infraestructura. En nuestro caso, tendrá un rango de direcciones IP de 10.100.0.0/16.
+
+#### Zonas de disponibilidad (AZ)
+
+Ubicaciones independientes dentro de una misma región de AWS. Distribuir los recursos entre diferentes zonas permite reducir el riesgo de caída del servicio.
+
+#### Subredes públicas
+
+Divisiones de la VPC que disponen de una ruta hacia Internet a través del Internet Gateway. En ellas se alojarán el ALB, el NAT Gateway y el Bastion Host.
+
+#### Subredes privadas de aplicación
+
+Subredes en las que se alojarán las instancias EC2 que ejecutan Odoo. No son accesibles directamente desde Internet, pero pueden establecer conexiones hacia el exterior mediante el NAT Gateway.
+
+#### Subredes de datos
+
+Subredes privadas destinadas al alojamiento de la base de datos. No disponen de una ruta hacia Internet.
+
+#### Internet Gateway (IGW)
+
+Componente que permite la comunicación entre la VPC e Internet.
+
+#### NAT Gateway
+
+Permite que las instancias de las subredes privadas de aplicación puedan conectarse a Internet sin permitir que desde Internet se inicien conexiones directamente hacia ellas.
+
+#### Bastion Host
+
+Instancia EC2 situada en una subred pública que actúa como intermediaria para acceder mediante SSH a las instancias privadas.
+
+#### Application Load Balancer (ALB)
+
+Balanceador de carga que recibe las peticiones HTTP de los usuarios y las distribuye entre las instancias disponibles de la aplicación que se encuentran operativas.
+
+#### Target Group
+
+Agrupación de los destinos a los que el balanceador puede dirigir las peticiones. Permite comprobar periódicamente el estado de las instancias mediante un health check.
+
+#### Launch Template
+
+Plantilla que contiene la configuración necesaria para crear nuevas instancias EC2, como el sistema operativo, el tipo de instancia, los grupos de seguridad y el script de inicialización.
+
+#### Auto Scaling Group (ASG)
+
+Servicio que permite gestionar automáticamente el número de instancias EC2 en función de la demanda, dentro de unos límites establecidos. También permite sustituir las instancias que dejan de funcionar.
+
+#### EC2 con Docker
+
+Servidores virtuales en los que instalaremos Ubuntu y Docker para ejecutar Odoo 19 mediante contenedores.
+
+#### Amazon EFS (Elastic File System)
+
+Sistema de almacenamiento de archivos compartido entre las diferentes instancias EC2. Permite que todas ellas tengan acceso a los mismos archivos adjuntos y sesiones de Odoo.
+
+#### Amazon RDS for PostgreSQL (Multi-AZ)
+
+Servicio de bases de datos gestionado por AWS. En nuestro caso, utilizaremos PostgreSQL con una instancia principal y otra de respaldo en una zona de disponibilidad diferente. Si falla la principal, AWS realiza automáticamente la conmutación a la instancia de respaldo.
+
+#### Security Groups (SG)
+
+Cortafuegos virtuales que permiten controlar el tráfico entrante y saliente de los recursos asociados a ellos mediante reglas de seguridad.
+
+
+### 1.3. Diagrama de arquitectura
+
+![Arquitectura de tres capas en AWS](diagrama/arquitectura.drawio.png)
+
+
+### 1.4. Plan de direccionamiento
+
+La VPC tendrá un CIDR de 10.100.0.0/16 y estará dividida
+en seis subredes, repartidas entre dos zonas de disponibilidad.
+
+| Subred | CIDR | AZ | Tipo | Ruta por defecto | Recursos |
+|---|---|---|---|---|---|
+| odoo-public-a | 10.100.1.0/24 | A | Pública | IGW | ALB, NAT, Bastion |
+| odoo-public-b | 10.100.2.0/24 | B | Pública | IGW | ALB |
+| odoo-app-a | 10.100.3.0/24 | A | Privada | NAT Gateway | EC2, montaje EFS |
+| odoo-app-b | 10.100.4.0/24 | B | Privada | NAT Gateway | EC2, montaje EFS |
+| odoo-data-a | 10.100.5.0/24 | A | Privada | Sin salida a Internet | RDS Primary |
+| odoo-data-b | 10.100.6.0/24 | B | Privada | Sin salida a Internet | RDS Standby |
+
+#### Tablas de rutas
+
+| Tipo de subred | Destino | Target |
+|---|---|---|
+| odoo-public | 10.100.0.0/16 | local |
+| odoo-public | 0.0.0.0/0 | odoo-igw |
+| odoo-app | 10.100.0.0/16 | local |
+| odoo-app | 0.0.0.0/0 | odoo-nat |
+| odoo-data | 10.100.0.0/16 | local |
+
+
+### 1.5. Grupos de seguridad
+
+| Grupo de seguridad | Recurso asociado | Entrada permitida | Origen | Justificación |
+|---|---|---|---|---|
+| SG-ALB | odoo-alb | HTTP 80 | 0.0.0.0/0 | Permitir el acceso de los usuarios desde Internet. |
+| SG-Bastion | odoo-bastion | SSH 22 | Mi IP pública | Restringir el acceso administrativo a nuestra IP. |
+| SG-EC2 | odoo-server | HTTP 80 | SG-ALB | Permitir el acceso a Odoo únicamente desde el balanceador. |
+| SG-EC2 | odoo-server | SSH 22 | SG-Bastion | Permitir la administración de las instancias privadas. |
+| SG-EFS | odoo-efs | NFS 2049 | SG-EC2 | Permitir el acceso al almacenamiento compartido. |
+| SG-Postgres | odoo-rds | PostgreSQL 5432 | SG-EC2 | Permitir que las instancias Odoo accedan a la base de datos. |
+
+
+### 1.6. Persistencia de datos
+
+En nuestra arquitectura, el Auto Scaling Group puede crear y eliminar instancias EC2 en función de la demanda. Si los datos
+de Odoo se almacenaran dentro del contenedor o en el disco de la instancia, podrían perderse al eliminar estos recursos.
+
+Además, al disponer de varias instancias de Odoo, necesitamos que todas ellas tengan acceso a la misma información.
+
+Por este motivo, utilizaremos Amazon RDS para almacenar la base de datos PostgreSQL y Amazon EFS para almacenar los
+archivos adjuntos y las sesiones de los usuarios.
+
+De esta manera, el almacenamiento es independiente de las instancias EC2, permitiendo su creación, eliminación o
+sustitución sin perder los datos de la aplicación.
+
+
+### 1.7. Estimación de costes
+
+Para realizar la estimación de costes hemos utilizado AWS Pricing
+Calculator, seleccionando la región de Norte de Virginia y un
+funcionamiento continuo de los recursos.
+
+- Coste mensual estimado: 170,96 USD.
+- Coste anual estimado: 2.051,52 USD.
+
+![Estimación de costes AWS](estimacion_costes/estimacion-costes.png)
+
+[Consultar el presupuesto completo en PDF](https://github.com/azca99/aa1-odoo-aws-3capas/blob/main/estimacion_costes/estimacion-costes.pdf)
+
 
 ## Fase 2. Capa de red y seguridad
 
