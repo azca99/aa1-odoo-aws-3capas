@@ -121,6 +121,18 @@ en seis subredes, repartidas entre dos zonas de disponibilidad.
 | odoo-data | 10.100.0.0/16 | local |
 
 
+### 1.5. Grupos de seguridad
+
+| Grupo de seguridad | Recurso asociado | Entrada permitida | Origen | Justificación |
+|---|---|---|---|---|
+| SG-ALB | odoo-alb | HTTP 80 | 0.0.0.0/0 | Permitir el acceso de los usuarios desde Internet. |
+| SG-Bastion | odoo-bastion | SSH 22 | Mi IP pública | Restringir el acceso administrativo a nuestra IP. |
+| SG-EC2 | odoo-server | HTTP 80 | SG-ALB | Permitir el acceso a Odoo únicamente desde el balanceador. |
+| SG-EC2 | odoo-server | SSH 22 | SG-Bastion | Permitir la administración de las instancias privadas. |
+| SG-EFS | odoo-efs | NFS 2049 | SG-EC2 | Permitir el acceso al almacenamiento compartido. |
+| SG-Postgres | odoo-rds | PostgreSQL 5432 | SG-EC2 | Permitir que las instancias Odoo accedan a la base de datos. |
+
+
 ## Fase 2. Capa de red y seguridad
 
 ## Fase 3. Capa de datos y primera instancia de Odoo
