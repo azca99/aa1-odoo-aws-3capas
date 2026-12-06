@@ -169,6 +169,134 @@ funcionamiento continuo de los recursos.
 
 ## Fase 2. Capa de red y seguridad
 
+
+### 2.1. Creación de la VPC
+
+Se crea la VPC `odoo-vpc` con el bloque CIDR `10.100.0.0/16`, habilitando la resolución de DNS
+y los nombres de host DNS para permitir, posteriormente, el acceso a EFS mediante su nombre DNS.
+
+![Configuración de la VPC](evidencias/fase2/F2_01_vpc.png)
+
+
+### 2.2. Creación de las subredes
+
+Se crean las seis subredes siguiendo el plan de direccionamiento definido en la fase 1, distribuyendo
+una subred de cada capa en cada zona de disponibilidad.
+
+![Listado de subredes](evidencias/fase2/F2_02_subredes.png)
+
+Se habilita la asignación automática de direcciones IPv4 públicas únicamente en las dos subredes públicas,
+manteniendo deshabilitada esta opción en las subredes de aplicación y de datos.
+
+![Configuración pública A](evidencias/fase2/F2_02_publica_a.png)
+
+![Configuración pública B](evidencias/fase2/F2_02_publica_b.png)
+
+
+### 2.3. Creación del Internet Gateway
+
+Se crea el Internet Gateway `odoo-igw` y se asocia a la VPC `odoo-vpc`, permitiendo la comunicación
+con Internet mediante las correspondientes rutas.
+
+![Internet Gateway](evidencias/fase2/F2_03_internet_gateway.png)
+
+
+### 2.4. Creación del NAT Gateway
+
+Se crea el NAT Gateway `odoo-nat` en la subred `odoo-public-a`, asociándole una dirección IP elástica
+para permitir la salida a Internet de las instancias situadas en las subredes de aplicación.
+
+![NAT Gateway](evidencias/fase2/F2_04_nat.png)
+
+
+### 2.5. Configuración de las tablas de enrutamiento
+
+Se configuran tres tablas de enrutamiento, una para cada capa de la arquitectura, asociando a cada una las dos subredes correspondientes.
+
+#### Tabla de enrutamiento pública
+
+Se añade una ruta con destino `0.0.0.0/0` hacia el Internet Gateway, permitiendo la comunicación con Internet de los recursos públicos que dispongan de una IP pública.
+
+![Rutas públicas](evidencias/fase2/F2_05_public_rutas.png)
+
+![Asociaciones públicas](evidencias/fase2/F2_05_public_asociaciones.png)
+
+#### Tabla de enrutamiento de aplicación
+
+Se añade una ruta con destino `0.0.0.0/0` hacia el NAT Gateway, permitiendo la salida a Internet de las instancias privadas sin necesidad de disponer de una IP pública.
+
+![Rutas de aplicación](evidencias/fase2/F2_05_app_rutas.png)
+
+![Asociaciones de aplicación](evidencias/fase2/F2_05_app_asociaciones.png)
+
+#### Tabla de enrutamiento de datos
+
+Se reutiliza la tabla de enrutamiento principal de la VPC, renombrándola como `odoo-rt-data` y manteniendo únicamente la ruta local, sin acceso directo a Internet.
+
+![Rutas de datos](evidencias/fase2/F2_05_data_rutas.png)
+
+![Asociaciones de datos](evidencias/fase2/F2_05_data_asociaciones.png)
+
+
+### 2.6. Creación de los grupos de seguridad
+
+Se crean los cinco grupos de seguridad definidos en la fase 1, estableciendo las reglas de entrada necesarias para controlar la comunicación entre los distintos recursos de la infraestructura.
+
+#### SG-ALB
+
+Se permite el acceso HTTP desde cualquier dirección IPv4 a través del puerto 80, ya que el balanceador es el punto de entrada público de la aplicación.
+
+![SG-ALB](evidencias/fase2/F2_06_sg_alb.png)
+
+#### SG-Bastion
+
+Se permite el acceso SSH a través del puerto 22, restringiendo las conexiones entrantes a la dirección IP pública del administrador.
+
+![SG-Bastion](evidencias/fase2/F2_06_sg_bastion.png)
+
+#### SG-EC2
+
+Se permite el tráfico HTTP procedente del balanceador y el acceso SSH desde el Bastion Host, utilizando sus respectivos grupos de seguridad como origen.
+
+![SG-EC2](evidencias/fase2/F2_06_sg_ec2.png)
+
+#### SG-EFS
+
+Se permite el acceso al almacenamiento compartido mediante el protocolo NFS, a través del puerto 2049, exclusivamente desde las instancias asociadas al SG-EC2.
+
+![SG-EFS](evidencias/fase2/F2_06_sg_efs.png)
+
+#### SG-Postgres
+
+Se permite el acceso a la base de datos PostgreSQL a través del puerto 5432, exclusivamente desde las instancias asociadas al SG-EC2.
+
+![SG-Postgres](evidencias/fase2/F2_06_sg_postgres.png)
+
+En los cinco grupos se mantienen las reglas de salida predeterminadas, permitiendo todo el tráfico saliente.
+
+
+### 2.7. Despliegue del Bastion Host
+
+Se crea una instancia EC2 denominada `odoo-bastion`, utilizando Amazon Linux 2023 y una instancia de tipo `t3.micro`, ubicada en la subred `odoo-public-a` y asociada al grupo de seguridad SG-Bastion.
+
+![Configuración del Bastion Host](evidencias/fase2/F2_07_bastion_1.png)
+
+![Detalles del Bastion Host](evidencias/fase2/F2_07_bastion_2.png)
+
+![Configuración adicional del Bastion Host](evidencias/fase2/F2_07_bastion_3.png)
+
+Se comprueba el acceso remoto mediante SSH, utilizando la dirección IP pública de la instancia y la clave privada proporcionada por el laboratorio de AWS Academy.
+
+![Conexión SSH](evidencias/fase2/F2_07_ssh.png)
+
+
+### 2.8. Resultado final de la infraestructura de red
+
+Una vez completada la configuración de la capa de red y seguridad, se obtiene el mapa de recursos de la VPC, donde se observa la distribución de las subredes, las tablas de enrutamiento y las puertas de enlace.
+
+![Mapa de recursos de la VPC](evidencias/fase2/F2_07_mapa_vpc.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
