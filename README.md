@@ -201,6 +201,14 @@ con Internet mediante las correspondientes rutas.
 ![Internet Gateway](evidencias/fase2/F2_03_internet_gateway.png)
 
 
+### 2.4. Creación del NAT Gateway
+
+Se crea el NAT Gateway `odoo-nat` en la subred `odoo-public-a`, asociándole una dirección IP elástica
+para permitir la salida a Internet de las instancias situadas en las subredes de aplicación.
+
+![NAT Gateway](evidencias/fase2/F2_04_nat.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
