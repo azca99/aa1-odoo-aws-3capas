@@ -209,6 +209,35 @@ para permitir la salida a Internet de las instancias situadas en las subredes de
 ![NAT Gateway](evidencias/fase2/F2_04_nat.png)
 
 
+### 2.5. Configuración de las tablas de enrutamiento
+
+Se configuran tres tablas de enrutamiento, una para cada capa de la arquitectura, asociando a cada una las dos subredes correspondientes.
+
+#### Tabla de enrutamiento pública
+
+Se añade una ruta con destino `0.0.0.0/0` hacia el Internet Gateway, permitiendo la comunicación con Internet de los recursos públicos que dispongan de una IP pública.
+
+![Rutas públicas](evidencias/fase2/F2_05_public_rutas.png)
+
+![Asociaciones públicas](evidencias/fase2/F2_05_public_asociaciones.png)
+
+#### Tabla de enrutamiento de aplicación
+
+Se añade una ruta con destino `0.0.0.0/0` hacia el NAT Gateway, permitiendo la salida a Internet de las instancias privadas sin necesidad de disponer de una IP pública.
+
+![Rutas de aplicación](evidencias/fase2/F2_05_app_rutas.png)
+
+![Asociaciones de aplicación](evidencias/fase2/F2_05_app_asociaciones.png)
+
+#### Tabla de enrutamiento de datos
+
+Se reutiliza la tabla de enrutamiento principal de la VPC, renombrándola como `odoo-rt-data` y manteniendo únicamente la ruta local, sin acceso directo a Internet.
+
+![Rutas de datos](evidencias/fase2/F2_05_data_rutas.png)
+
+![Asociaciones de datos](evidencias/fase2/F2_05_data_asociaciones.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
