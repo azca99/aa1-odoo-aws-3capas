@@ -177,6 +177,22 @@ y los nombres de host DNS para permitir, posteriormente, el acceso a EFS mediant
 
 ![Configuración de la VPC](evidencias/fase2/F2_01_vpc.png)
 
+
+### 2.2. Creación de las subredes
+
+Se crean las seis subredes siguiendo el plan de direccionamiento definido en la fase 1, distribuyendo
+una subred de cada capa en cada zona de disponibilidad.
+
+![Listado de subredes](evidencias/fase2/F2_02_subredes.png)
+
+Se habilita la asignación automática de direcciones IPv4 públicas únicamente en las dos subredes públicas,
+manteniendo deshabilitada esta opción en las subredes de aplicación y de datos.
+
+![Configuración pública A](evidencias/fase2/F2_02_publica_a.png)
+
+![Configuración pública B](evidencias/fase2/F2_02_publica_b.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
