@@ -275,6 +275,28 @@ Se permite el acceso a la base de datos PostgreSQL a través del puerto 5432, ex
 En los cinco grupos se mantienen las reglas de salida predeterminadas, permitiendo todo el tráfico saliente.
 
 
+### 2.7. Despliegue del Bastion Host
+
+Se crea una instancia EC2 denominada `odoo-bastion`, utilizando Amazon Linux 2023 y una instancia de tipo `t3.micro`, ubicada en la subred `odoo-public-a` y asociada al grupo de seguridad SG-Bastion.
+
+![Configuración del Bastion Host](evidencias/fase2/F2_07_bastion_1.png)
+
+![Detalles del Bastion Host](evidencias/fase2/F2_07_bastion_2.png)
+
+![Configuración adicional del Bastion Host](evidencias/fase2/F2_07_bastion_3.png)
+
+Se comprueba el acceso remoto mediante SSH, utilizando la dirección IP pública de la instancia y la clave privada proporcionada por el laboratorio de AWS Academy.
+
+![Conexión SSH](evidencias/fase2/F2_07_ssh.png)
+
+
+### 2.8. Resultado final de la infraestructura de red
+
+Una vez completada la configuración de la capa de red y seguridad, se obtiene el mapa de recursos de la VPC, donde se observa la distribución de las subredes, las tablas de enrutamiento y las puertas de enlace.
+
+![Mapa de recursos de la VPC](evidencias/fase2/F2_07_mapa_vpc.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
