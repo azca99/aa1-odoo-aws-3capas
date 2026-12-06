@@ -193,6 +193,14 @@ manteniendo deshabilitada esta opción en las subredes de aplicación y de datos
 ![Configuración pública B](evidencias/fase2/F2_02_publica_b.png)
 
 
+### 2.3. Creación del Internet Gateway
+
+Se crea el Internet Gateway `odoo-igw` y se asocia a la VPC `odoo-vpc`, permitiendo la comunicación
+con Internet mediante las correspondientes rutas.
+
+![Internet Gateway](evidencias/fase2/F2_03_internet_gateway.png)
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
