@@ -169,6 +169,14 @@ funcionamiento continuo de los recursos.
 
 ## Fase 2. Capa de red y seguridad
 
+
+### 2.1. Creación de la VPC
+
+Se crea la VPC `odoo-vpc` con el bloque CIDR `10.100.0.0/16`, habilitando la resolución de DNS
+y los nombres de host DNS para permitir, posteriormente, el acceso a EFS mediante su nombre DNS.
+
+![Configuración de la VPC](evidencias/fase2/F2_01_vpc.png)
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
