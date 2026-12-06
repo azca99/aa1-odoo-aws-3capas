@@ -238,6 +238,43 @@ Se reutiliza la tabla de enrutamiento principal de la VPC, renombrándola como `
 ![Asociaciones de datos](evidencias/fase2/F2_05_data_asociaciones.png)
 
 
+### 2.6. Creación de los grupos de seguridad
+
+Se crean los cinco grupos de seguridad definidos en la fase 1, estableciendo las reglas de entrada necesarias para controlar la comunicación entre los distintos recursos de la infraestructura.
+
+#### SG-ALB
+
+Se permite el acceso HTTP desde cualquier dirección IPv4 a través del puerto 80, ya que el balanceador es el punto de entrada público de la aplicación.
+
+![SG-ALB](evidencias/fase2/F2_06_sg_alb.png)
+
+#### SG-Bastion
+
+Se permite el acceso SSH a través del puerto 22, restringiendo las conexiones entrantes a la dirección IP pública del administrador.
+
+![SG-Bastion](evidencias/fase2/F2_06_sg_bastion.png)
+
+#### SG-EC2
+
+Se permite el tráfico HTTP procedente del balanceador y el acceso SSH desde el Bastion Host, utilizando sus respectivos grupos de seguridad como origen.
+
+![SG-EC2](evidencias/fase2/F2_06_sg_ec2.png)
+
+#### SG-EFS
+
+Se permite el acceso al almacenamiento compartido mediante el protocolo NFS, a través del puerto 2049, exclusivamente desde las instancias asociadas al SG-EC2.
+
+![SG-EFS](evidencias/fase2/F2_06_sg_efs.png)
+
+#### SG-Postgres
+
+Se permite el acceso a la base de datos PostgreSQL a través del puerto 5432, exclusivamente desde las instancias asociadas al SG-EC2.
+
+![SG-Postgres](evidencias/fase2/F2_06_sg_postgres.png)
+
+En los cinco grupos se mantienen las reglas de salida predeterminadas, permitiendo todo el tráfico saliente.
+
+
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
