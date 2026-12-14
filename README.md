@@ -309,4 +309,21 @@ Este grupo permitirá desplegar la base de datos RDS en una configuración Multi
 ![DB Subnet Group](evidencias/fase3/F3_01_db_subnet_group.png)
 
 
+### 3.2. Despliegue de Amazon RDS PostgreSQL
+
+Se crea la instancia de base de datos `odoo-rds` mediante Amazon RDS for PostgreSQL, utilizando una configuración Multi-AZ y la clase de instancia `db.t3.micro`.
+
+![Configuración de RDS](evidencias/fase3/F3_02_rds_configuracion.png)
+
+Se utiliza el grupo de subredes creado anteriormente y se asocia el grupo de seguridad SG-Postgres, permitiendo únicamente las conexiones procedentes de las instancias de aplicación. Se deshabilita el acceso público a la base de datos.
+
+La instancia principal se ha desplegado en la zona de disponibilidad us-east-1b, en lugar de us-east-1a como se planteó inicialmente. Esta diferencia no afecta al diseño Multi-AZ, ya que lo relevante es que ambas instancias se encuentren en distintas zonas de disponibilidad.
+
+Por motivos de seguridad, se oculta el endpoint de RDS en las evidencias publicadas en GitHub, evitando exponer información innecesaria sobre la infraestructura.
+
+![Conectividad de RDS](evidencias/fase3/F3_02_rds_conectividad.png)
+
+![Seguridad de RDS](evidencias/fase3/F3_02_rds_seguridad.png)
+
+
 ## Fase 4. Presentación, Auto Scaling y pruebas
