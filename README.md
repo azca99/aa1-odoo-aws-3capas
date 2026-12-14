@@ -299,4 +299,14 @@ Una vez completada la configuración de la capa de red y seguridad, se obtiene e
 
 ## Fase 3. Capa de datos y primera instancia de Odoo
 
+
+### 3.1. Creación del DB Subnet Group
+
+Se crea el grupo de subredes `odoo-db-subnet-group`, incluyendo las dos subredes privadas de la capa de datos (`odoo-data-a` y `odoo-data-b`), ubicadas en distintas zonas de disponibilidad.
+
+Este grupo permitirá desplegar la base de datos RDS en una configuración Multi-AZ, manteniéndola aislada del acceso directo desde Internet.
+
+![DB Subnet Group](evidencias/fase3/F3_01_db_subnet_group.png)
+
+
 ## Fase 4. Presentación, Auto Scaling y pruebas
