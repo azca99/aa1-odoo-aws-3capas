@@ -326,4 +326,17 @@ Por motivos de seguridad, se oculta el endpoint de RDS en las evidencias publica
 ![Seguridad de RDS](evidencias/fase3/F3_02_rds_seguridad.png)
 
 
+### 3.3. Creación del sistema de archivos Amazon EFS
+
+Se crea el sistema de archivos `odoo-efs` con una configuración regional, permitiendo que los archivos compartidos de Odoo estén disponibles desde distintas zonas de disponibilidad.
+
+![Configuración de EFS](evidencias/fase3/F3_03_efs_configuracion.png)
+
+Se establecen dos puntos de montaje, uno en cada subred privada de aplicación (`odoo-app-a` y `odoo-app-b`), asociados al grupo de seguridad SG-EFS, que únicamente permite conexiones NFS desde las instancias de aplicación.
+
+![Configuración de red de EFS](evidencias/fase3/F3_03_efs_red.png)
+
+Se deshabilitan las copias de seguridad automáticas para reducir los costes del laboratorio y se guarda el nombre DNS del sistema de archivos para su posterior montaje en las instancias EC2.
+
+
 ## Fase 4. Presentación, Auto Scaling y pruebas
