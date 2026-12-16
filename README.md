@@ -339,4 +339,21 @@ Se establecen dos puntos de montaje, uno en cada subred privada de aplicación (
 Se deshabilitan las copias de seguridad automáticas para reducir los costes del laboratorio y se guarda el nombre DNS del sistema de archivos para su posterior montaje en las instancias EC2.
 
 
+### 3.4. Despliegue de la primera instancia de Odoo
+
+Se crea una instancia EC2 de tipo `t3.small` en la subred privada `odoo-app-a`, sin dirección IP pública y asociada al grupo de seguridad SG-EC2.
+
+![Configuración de EC2](evidencias/fase3/F3_04_ec2_configuracion.png)
+
+![Configuración de red](evidencias/fase3/F3_04_ec2_red.png)
+
+![Configuración de seguridad](evidencias/fase3/F3_04_ec2_seguridad.png)
+
+Se adapta el script `odoo_ec2_01_inicializar.sh` proporcionado por el profesor, introduciendo los datos de conexión a RDS y EFS. El script se incorpora como User Data para automatizar la instalación de Docker, el montaje de EFS y la inicialización de Odoo 19.
+
+En esta primera instancia se utiliza Ubuntu 26.04 LTS en lugar de Ubuntu 24.04 LTS. Se comprueba que la instalación funciona correctamente. Las instancias definitivas del Auto Scaling Group utilizarán Ubuntu 24.04 LTS, tal y como establece el enunciado.
+
+El script modificado no se incorpora al repositorio debido a que contiene credenciales de acceso a la base de datos.
+
+
 ## Fase 4. Presentación, Auto Scaling y pruebas
