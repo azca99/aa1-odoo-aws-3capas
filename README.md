@@ -347,7 +347,6 @@ Se crea una instancia EC2 de tipo `t3.small` en la subred privada `odoo-app-a`, 
 
 ![Configuración de red](evidencias/fase3/F3_04_ec2_red.png)
 
-![Configuración de seguridad](evidencias/fase3/F3_04_ec2_seguridad.png)
 
 Se adapta el script `odoo_ec2_01_inicializar.sh` proporcionado por el profesor, introduciendo los datos de conexión a RDS y EFS. El script se incorpora como User Data para automatizar la instalación de Docker, el montaje de EFS y la inicialización de Odoo 19.
 
