@@ -323,8 +323,6 @@ Por motivos de seguridad, se oculta el endpoint de RDS en las evidencias publica
 
 ![Conectividad de RDS](evidencias/fase3/F3_02_rds_conectividad.png)
 
-![Seguridad de RDS](evidencias/fase3/F3_02_rds_seguridad.png)
-
 
 ### 3.3. Creación del sistema de archivos Amazon EFS
 
@@ -353,6 +351,31 @@ Se adapta el script `odoo_ec2_01_inicializar.sh` proporcionado por el profesor, 
 En esta primera instancia se utiliza Ubuntu 26.04 LTS en lugar de Ubuntu 24.04 LTS. Se comprueba que la instalación funciona correctamente. Las instancias definitivas del Auto Scaling Group utilizarán Ubuntu 24.04 LTS, tal y como establece el enunciado.
 
 El script modificado no se incorpora al repositorio debido a que contiene credenciales de acceso a la base de datos.
+
+
+### 3.5. Comprobaciones de funcionamiento
+
+Se accede mediante SSH a la primera instancia privada de Odoo, utilizando el Bastion Host como intermediario desde Git Bash (mi IP), sin modificar las reglas de seguridad establecidas en la fase 2.
+
+Se comprueba que cloud-init ha finalizado sin errores, que el script de inicialización se ha ejecutado correctamente y que el contenedor de Odoo 19 se encuentra en funcionamiento.
+
+![Inicialización de Odoo y contenedor Docker](evidencias/fase3/F3_05_cloud_init.png)
+
+Se revisan los registros del contenedor para comprobar el funcionamiento de la aplicación.
+
+![Registros de Docker](evidencias/fase3/F3_05_docker_logs.png)
+
+Se verifica que el sistema de archivos EFS está correctamente montado y que contiene los directorios de almacenamiento de Odoo y el fichero `.odoo-init-ready`, que indica que la inicialización ha finalizado.
+
+![Montaje de EFS](evidencias/fase3/F3_05_efs.png)
+
+Se realiza una petición HTTP desde la propia instancia, obteniendo una respuesta con código 200.
+
+![Comprobación HTTP](evidencias/fase3/F3_05_http.png)
+
+Finalmente, se accede a la interfaz web de Odoo desde el navegador mediante un túnel SSH a través del Bastion Host. De esta manera, se comprueba el funcionamiento de la aplicación sin exponer la instancia privada a Internet y antes de configurar el Application Load Balancer.
+
+![Acceso web a Odoo](evidencias/fase3/F3_05_odoo_web.png)
 
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
