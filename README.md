@@ -401,3 +401,14 @@ Se configura el health check sobre la ruta `/web/login`, considerando válidos l
 ![Configuración del health check](evidencias/fase4/F4_02_health_check_2.png)
 
 No se registran instancias manualmente, ya que el Auto Scaling Group se encargará de registrarlas automáticamente.
+
+
+### 4.3. Creación del Application Load Balancer
+
+Se crea el Application Load Balancer `odoo-alb`, accesible desde Internet y distribuido entre las dos subredes públicas de la VPC, asociándolo al grupo de seguridad SG-ALB.
+
+![Configuración del ALB](evidencias/fase4/F4_03_alb.png)
+
+Se configura un listener HTTP en el puerto 80 que redirige las peticiones recibidas hacia el Target Group `odoo-tg`.
+
+![Configuración del listener](evidencias/fase4/F4_03_listener.png)
