@@ -379,3 +379,11 @@ Finalmente, se accede a la interfaz web de Odoo desde el navegador mediante un t
 
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
+
+### 4.1. Creación del Launch Template
+
+Se crea la plantilla de lanzamiento `odoo-lt`, utilizando Ubuntu Server 24.04 LTS, instancias de tipo `t3.small` y el grupo de seguridad SG-EC2, sin asignación de IP pública.
+
+![Configuración del Launch Template](evidencias/fase4/F4_01_launch_template.png)
+
+Se utiliza el script `odoo_ec2_02_y_siguientes.sh` como User Data, permitiendo arrancar nuevas instancias de Odoo que reutilicen la base de datos RDS y el almacenamiento EFS sin volver a inicializarlos.
