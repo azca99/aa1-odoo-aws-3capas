@@ -387,3 +387,17 @@ Se crea la plantilla de lanzamiento `odoo-lt`, utilizando Ubuntu Server 24.04 LT
 ![Configuración del Launch Template](evidencias/fase4/F4_01_launch_template.png)
 
 Se utiliza el script `odoo_ec2_02_y_siguientes.sh` como User Data, permitiendo arrancar nuevas instancias de Odoo que reutilicen la base de datos RDS y el almacenamiento EFS sin volver a inicializarlos.
+
+
+### 4.2. Creación del Target Group
+
+Se crea el Target Group `odoo-tg` de tipo instancia, utilizando el protocolo HTTP a través del puerto 80 dentro de la VPC `odoo-vpc`.
+
+![Configuración del Target Group](evidencias/fase4/F4_02_target_group.png)
+
+Se configura el health check sobre la ruta `/web/login`, considerando válidos los códigos de respuesta HTTP comprendidos entre 200 y 399.
+
+![Configuración del health check](evidencias/fase4/F4_02_health_check.png)
+(evidencias/fase4/F4_02_health_check_2.png)
+
+No se registran instancias manualmente, ya que el Auto Scaling Group se encargará de registrarlas automáticamente.
