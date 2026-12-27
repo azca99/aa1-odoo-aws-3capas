@@ -412,3 +412,24 @@ Se crea el Application Load Balancer `odoo-alb`, accesible desde Internet y dist
 Se configura un listener HTTP en el puerto 80 que redirige las peticiones recibidas hacia el Target Group `odoo-tg`.
 
 ![Configuración del listener](evidencias/fase4/F4_03_listener.png)
+
+
+### 4.4. Creación del Auto Scaling Group
+
+Se crea el Auto Scaling Group `odoo-asg` a partir del Launch Template `odoo-lt`, distribuyendo las instancias entre las dos subredes privadas de aplicación.
+
+Se establece una capacidad mínima de 2 instancias, una capacidad deseada de 2 y una capacidad máxima de 4.
+
+![Configuración del ASG](evidencias/fase4/F4_04_asg.png)
+
+Se configura la política de escalado `odoo-cpu-50`, cuyo objetivo es mantener la utilización media de CPU en un 50 %, aumentando o reduciendo el número de instancias según la demanda.
+
+![Política de escalado](evidencias/fase4/F4_04_politica.png)
+
+Se comprueba mediante el historial de actividad que las instancias EC2 se han creado automáticamente.
+
+![Historial de actividad](evidencias/fase4/F4_04_actividad.png)
+
+Finalmente, se verifica que ambas instancias se encuentran registradas automáticamente en el Target Group `odoo-tg` y que su estado es Healthy.
+
+![Estado de las instancias](evidencias/fase4/F4_04_targets.png)
