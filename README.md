@@ -398,6 +398,6 @@ Se crea el Target Group `odoo-tg` de tipo instancia, utilizando el protocolo HTT
 Se configura el health check sobre la ruta `/web/login`, considerando válidos los códigos de respuesta HTTP comprendidos entre 200 y 399.
 
 ![Configuración del health check](evidencias/fase4/F4_02_health_check.png)
-(evidencias/fase4/F4_02_health_check_2.png)
+![Configuración del health check](evidencias/fase4/F4_02_health_check_2.png)
 
 No se registran instancias manualmente, ya que el Auto Scaling Group se encargará de registrarlas automáticamente.
