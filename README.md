@@ -379,3 +379,161 @@ Finalmente, se accede a la interfaz web de Odoo desde el navegador mediante un t
 
 
 ## Fase 4. Presentación, Auto Scaling y pruebas
+
+### 4.1. Creación del Launch Template
+
+Se crea la plantilla de lanzamiento `odoo-lt`, utilizando Ubuntu Server 24.04 LTS, instancias de tipo `t3.small` y el grupo de seguridad SG-EC2, sin asignación de IP pública.
+
+![Configuración del Launch Template](evidencias/fase4/F4_01_launch_template.png)
+
+Se utiliza el script `odoo_ec2_02_y_siguientes.sh` como User Data, permitiendo arrancar nuevas instancias de Odoo que reutilicen la base de datos RDS y el almacenamiento EFS sin volver a inicializarlos.
+
+
+### 4.2. Creación del Target Group
+
+Se crea el Target Group `odoo-tg` de tipo instancia, utilizando el protocolo HTTP a través del puerto 80 dentro de la VPC `odoo-vpc`.
+
+![Configuración del Target Group](evidencias/fase4/F4_02_target_group.png)
+
+Se configura el health check sobre la ruta `/web/login`, considerando válidos los códigos de respuesta HTTP comprendidos entre 200 y 399.
+
+![Configuración del health check](evidencias/fase4/F4_02_health_check.png)
+![Configuración del health check](evidencias/fase4/F4_02_health_check_2.png)
+
+No se registran instancias manualmente, ya que el Auto Scaling Group se encargará de registrarlas automáticamente.
+
+
+### 4.3. Creación del Application Load Balancer
+
+Se crea el Application Load Balancer `odoo-alb`, accesible desde Internet y distribuido entre las dos subredes públicas de la VPC, asociándolo al grupo de seguridad SG-ALB.
+
+![Configuración del ALB](evidencias/fase4/F4_03_alb.png)
+
+Se configura un listener HTTP en el puerto 80 que redirige las peticiones recibidas hacia el Target Group `odoo-tg`.
+
+![Configuración del listener](evidencias/fase4/F4_03_listener.png)
+
+
+### 4.4. Creación del Auto Scaling Group
+
+Se crea el Auto Scaling Group `odoo-asg` a partir del Launch Template `odoo-lt`, distribuyendo las instancias entre las dos subredes privadas de aplicación.
+
+Se establece una capacidad mínima de 2 instancias, una capacidad deseada de 2 y una capacidad máxima de 4.
+
+![Configuración del ASG](evidencias/fase4/F4_04_asg.png)
+
+Se configura la política de escalado `odoo-cpu-50`, cuyo objetivo es mantener la utilización media de CPU en un 50 %, aumentando o reduciendo el número de instancias según la demanda.
+
+![Política de escalado](evidencias/fase4/F4_04_politica.png)
+
+Se comprueba mediante el historial de actividad que las instancias EC2 se han creado automáticamente.
+
+![Historial de actividad](evidencias/fase4/F4_04_actividad.png)
+
+Finalmente, se verifica que ambas instancias se encuentran registradas automáticamente en el Target Group `odoo-tg` y que su estado es Healthy.
+
+![Estado de las instancias](evidencias/fase4/F4_04_targets.png)
+
+
+### 4.5. Acceso público a Odoo y eliminación de la instancia inicial
+
+Se accede a Odoo desde el navegador mediante el nombre DNS del Application Load Balancer, sin necesidad de utilizar el Bastion Host.
+
+![Acceso público a Odoo](evidencias/fase4/F4_05_inicio_sesion_odoo.png)
+
+Por motivos de seguridad, se modifica la contraseña predeterminada del usuario administrador.
+
+![Cambio de contraseña](evidencias/fase4/F4_05_cambiar_password.png)
+
+Tras comprobar el funcionamiento de las instancias creadas por el Auto Scaling Group, se elimina la primera instancia de Odoo, cuya finalidad era inicializar la aplicación durante la fase 3.
+
+![Eliminación de la instancia inicial](evidencias/fase4/F4_05_terminate_odoo_server.png)
+
+Los datos se mantienen en RDS y EFS, por lo que la eliminación de esta instancia no afecta al funcionamiento de Odoo.
+
+
+### 4.6. Pruebas de persistencia y autorreparación
+
+#### Persistencia de datos
+
+Se instala la aplicación Facturación de Odoo, se crea una factura de prueba y se incorpora el archivo adjunto proporcionado por el profesor. Tras recargar la página varias veces, se comprueba que tanto la sesión como la factura se mantienen.
+
+![Factura creada en Odoo](evidencias/fase4/F4_06_persistencia.png)
+
+#### Autorreparación
+
+Se elimina manualmente una de las instancias EC2 gestionadas por el Auto Scaling Group para simular un fallo en la capa de aplicación.
+
+![Eliminación de una instancia](evidencias/fase4/F4_06_terminar_una_instancia.png)
+
+Se comprueba que Odoo continúa funcionando a través de la instancia restante y que la factura sigue disponible.
+
+![Odoo continúa funcionando](evidencias/fase4/F4_06_sigue_funcionando.png)
+
+El ASG detecta la pérdida de una instancia y crea automáticamente otra para recuperar la capacidad deseada.
+
+![Creación automática de una instancia](evidencias/fase4/F4_06_asg_crea_instancia.png)
+
+La nueva instancia pasa a estado Healthy en el Target Group, recuperando la disponibilidad de la aplicación en ambas zonas.
+
+![Recuperación del Target Group](evidencias/fase4/F4_06_recuperacion_targets.png)
+
+Se comprueba también que el archivo adjunto continúa disponible, demostrando la persistencia de los datos almacenados en RDS y EFS.
+
+![Persistencia del archivo adjunto](evidencias/fase4/F4_06_adjunto.png)
+
+
+### 4.7. Prueba de escalabilidad
+
+Se aumenta manualmente la capacidad deseada del Auto Scaling Group de 2 a 3 instancias.
+
+![Modificación de la capacidad deseada](evidencias/fase4/F4_07_modificar_instancias_3.png)
+
+El ASG crea una tercera instancia en la zona de disponibilidad us-east-1a, alcanzando un total de tres instancias operativas.
+
+![Escalado a tres instancias](evidencias/fase4/F4_07_3_instancias.png)
+
+Posteriormente, se restablece la capacidad deseada a 2. El ASG elimina una de las instancias de la zona que dispone de dos servidores, manteniendo una instancia en cada zona de disponibilidad.
+
+![Reducción de la capacidad](evidencias/fase4/F4_07_2_instancias.png)
+
+
+### 4.8. Prueba de failover de RDS
+
+Se realiza un reinicio de la base de datos RDS activando la opción Reboot with failover, simulando un fallo de la instancia principal.
+
+![Reinicio de RDS](evidencias/fase4/F4_08_failover_reboot.png)
+
+En el historial de eventos se comprueba que el proceso de failover comienza a las 09:33 y finaliza a las 09:34, con un tiempo de recuperación aproximado de un minuto.
+
+![Historial de eventos del failover](evidencias/fase4/F4_08_failover_eventos.png)
+
+La base de datos recupera el estado Available. Posteriormente, se verifica que la instancia principal ha pasado de la zona us-east-1b a us-east-1a.
+
+![Recuperación de RDS](evidencias/fase4/F4_08_failover_fin.png)
+
+Se comprueba que Odoo vuelve a funcionar sin necesidad de modificar su configuración y que la factura sigue disponible.
+
+![Funcionamiento de Odoo tras el failover](evidencias/fase4/F4_08_failover_odoo.png)
+
+
+### 4.9. Prueba de aislamiento de las capas privadas
+
+Se comprueba que las instancias EC2 de Odoo no disponen de acceso público directo y se encuentran distribuidas entre las dos zonas de disponibilidad.
+
+![Aislamiento de las instancias EC2](evidencias/fase4/F4_09_aislamiento_ec2.png)
+
+Se verifica que la base de datos RDS tampoco es accesible públicamente.
+
+![Aislamiento de RDS](evidencias/fase4/F4_09_aislamiento_rds.png)
+
+Finalmente, se realiza una petición HTTP desde el ordenador local hacia la IP privada de una instancia EC2, obteniendo un error por tiempo de espera agotado.
+
+![Intento de acceso directo](evidencias/fase4/F4_09_aislamiento_acceso.png)
+
+De esta manera, se comprueba que los usuarios deben acceder a Odoo a través del Application Load Balancer.
+
+
+### 4.10. Conclusión
+
+Las pruebas realizadas permiten comprobar el funcionamiento de la arquitectura de tres capas desplegada en AWS, demostrando la persistencia de los datos, la autorreparación de las instancias, la escalabilidad, la recuperación de la base de datos ante fallos y el aislamiento de las capas privadas.
