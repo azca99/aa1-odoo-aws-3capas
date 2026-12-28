@@ -433,3 +433,20 @@ Se comprueba mediante el historial de actividad que las instancias EC2 se han cr
 Finalmente, se verifica que ambas instancias se encuentran registradas automáticamente en el Target Group `odoo-tg` y que su estado es Healthy.
 
 ![Estado de las instancias](evidencias/fase4/F4_04_targets.png)
+
+
+### 4.5. Acceso público a Odoo y eliminación de la instancia inicial
+
+Se accede a Odoo desde el navegador mediante el nombre DNS del Application Load Balancer, sin necesidad de utilizar el Bastion Host.
+
+![Acceso público a Odoo](evidencias/fase4/F4_05_inicio_sesion_odoo.png)
+
+Por motivos de seguridad, se modifica la contraseña predeterminada del usuario administrador.
+
+![Cambio de contraseña](evidencias/fase4/F4_05_cambiar_password.png)
+
+Tras comprobar el funcionamiento de las instancias creadas por el Auto Scaling Group, se elimina la primera instancia de Odoo, cuya finalidad era inicializar la aplicación durante la fase 3.
+
+![Eliminación de la instancia inicial](evidencias/fase4/F4_05_terminate_odoo_server.png)
+
+Los datos se mantienen en RDS y EFS, por lo que la eliminación de esta instancia no afecta al funcionamiento de Odoo.
